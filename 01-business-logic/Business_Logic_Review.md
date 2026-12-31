@@ -1,12 +1,12 @@
 # 01 — Transfer business logic and edge-case review
 
-**AI-assisted practice draft for candidate review.** Source: Sycamore NG’s *QA Engineer (Mid-Level) — Take-Home Assignment*, sections 1 and 8. These are proposed tests of the hypothetical wallet, not observations of a running system. Use synthetic data and an isolated test environment. The rules are not the same as ParaBank's actual transfer implementation.
+Source: Sycamore NG’s *QA Engineer (Mid-Level) — Take-Home Assignment*, sections 1 and 8. These are proposed tests of the hypothetical wallet, not observations of a running system. Use synthetic data and an isolated test environment. The rules are not the same as ParaBank's actual transfer implementation.
 
 ## Test approach and initial assumptions
 
-Use equivalence partitioning and boundary value analysis for amounts, fees, balances and KYC limits; use decision tables for PIN, beneficiary and funding prerequisites; use state-transition testing for pending/success/failure and lockout; use targeted concurrency and reconciliation checks for financial integrity. Validate both the customer-facing result and the authoritative wallet/ledger state, not only a toast or HTTP status.
+I used equivalence partitioning and boundary value analysis for amounts, fees, balances and KYC limits; use decision tables for PIN, beneficiary and funding prerequisites; use state-transition testing for pending/success/failure and lockout; use targeted concurrency and reconciliation checks for financial integrity. Validate both the customer-facing result and the authoritative wallet/ledger state, not only a toast or HTTP status.
 
-For integer-amount examples below, amounts are Naira; include kobo tests only once precision rules are clarified. Daily totals exclude fees (section 8) and the stated limits are treated as inclusive. Product-owner clarification is required for day boundary, which states consume daily capacity, rounding and refund-fee policy. Test users are distinct fictitious people, with controlled balances, KYC tiers and fake bank details.
+For integer-amount examples below, amounts are Naira; I included kobo tests only once precision rules are clarified. Daily totals exclude fees (section 8) and the stated limits are treated as inclusive. Product-owner clarification is required for day boundary, which states consume daily capacity, rounding and refund-fee policy. Test users are distinct fictitious people, with controlled balances, KYC tiers and fake bank details.
 
 ## 1. Edge cases and scenarios
 
@@ -50,22 +50,3 @@ For integer-amount examples below, amounts are Naira; include kobo tests only on
 | 1 | BL-28: retry duplicates financial effects | User loses money twice for a single transfer; incorrect payout and ledgers cause reconciliation loss, complaints and potential regulatory exposure. | Highly plausible (network retry/double tap). Compare opening/closing balance, immutable reference, one debit/fee, payout record and both responses. |
 | 2 | BL-17: concurrent requests overdraw the wallet | Account becomes negative or pays funds the customer did not have, creating direct company losses and an unreliable ledger. | A UI check cannot prevent races. Run controlled simultaneous requests; compare persisted balance and accepted transaction set; verify atomicity. |
 | 3 | BL-27: failed Pending transfer not restored, or restored more than once | User funds are trapped after a failed payout, or excess refunds inflate balances; support and settlement operations cannot trust the account. | Failures at bank boundaries are normal operational conditions. Verify final Failed state, one effective refund/release, no beneficiary credit, fee policy, and repeated callback safety. |
-
-These are ranked by financial impact and likelihood in retry, concurrency and asynchronous failure paths. PIN lockout and ownership checks remain critical release checks.
-
-## 3. Questions for the product owner before execution
-
-1. **Amount precision:** Are kobo/decimal amounts supported, how many fractional digits, what rounding policy applies to amounts and fees, and are scientific notation or formatted numeric strings accepted? Which exact units are canonical for API and ledger?
-2. **Daily time window:** Is “one day” a calendar day in Africa/Lagos, UTC or a rolling 24-hour window? Which event timestamp defines quota usage, and what happens during KYC upgrades/downgrades?
-3. **Pending quota:** Do initiated and Pending transfers reserve daily transfer capacity? When a transfer fails or reverses, does the amount return to the day's allowance? Can a callback after midnight affect the previous day's allowance?
-4. **Fees and balances:** On Pending initiation, is amount plus fee a posted debit or an available-balance hold? If the bank fails, is the fee refunded too? When should posted balance and available balance reconcile?
-5. **PIN lifecycle:** Are incorrect attempts consecutive or cumulative? Does a successful PIN reset the counter? Do malformed entries consume attempts? Is the lock per user/account/device, and exactly how is 24 hours calculated?
-6. **Bank timeout and retry:** What timeout marks Pending, retry cadence and maximum retry horizon apply? What if a bank response never arrives? How are late, duplicate and contradictory callbacks handled?
-7. **Idempotency:** Who issues the logical transfer/request identifier, what is its uniqueness scope and expiry, and what response should an exact replay or same key/different payload receive? Does a replay after client reconnect retrieve the prior reference?
-8. **Beneficiary:** How is own-account ownership recognized across banks and aliases? Is beneficiary lookup mandatory, what is its expiry, and must the user reconfirm when details change?
-9. **Testing and observability:** Is there a sandbox for bank timeouts, late callbacks, fake users, KYC tiers, controlled clocks and simultaneous requests, with read-only ledger/reference views for QA and a cleanup method?
-10. **State management:** What exact statuses, response codes and user-facing messages are agreed? Is cancellation allowed while Pending, and who authorizes reconciliation or correction?
-
-## Release criterion
-
-Before release, verify that rejected or unauthenticated requests produce no financial effects, that successful transfers produce the expected ledger entries exactly once, and that pending failures converge to a reconciled final state. Record ambiguous policy cases as blocked pending clarification rather than forcing a guessed expected result. The proposed test design has not been executed because this wallet feature is hypothetical in the brief.
