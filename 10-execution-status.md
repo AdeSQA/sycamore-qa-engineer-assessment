@@ -12,7 +12,7 @@ This is an evidence register for the actual practice run. It is not a submission
 - SQL: all six supplied read-only SQLite assertions passed; the seeded ledger anomalies were observed and recorded in `08-database/findings.md`.
 - Postman live evidence: a real GET login request and an encoded-password retry were sent. Both returned HTTP 400 with `Invalid username and/or password`.
 - Bug reports: `06-bugs/bug-report-template.csv` now records the two observed ParaBank behaviors with their evidence, without claiming an unproven root cause.
-- Test cases: `07-test-cases/Wallet_Transfer_Test_Cases.csv` and `.xlsx` contain the detailed test-case set; the wallet scenarios are not marked executed because no matching authorized wallet system was available.
+- Test cases: the wallet cases were mapped to ParaBank where an equivalent existed. The ParaBank-adapted $1.00 owned-account transfer passed: account 13788 moved from $314.50 to $313.50 and account 14121 moved from $100.00 to $101.00. Wallet-only fee, tier, PIN, timeout and idempotency cases are explicitly marked not applicable or not executed in the updated CSV/XLSX.
 
 ## Blocked or not run
 
@@ -31,6 +31,6 @@ This is an evidence register for the actual practice run. It is not a submission
 - Postman retry: no new request result was produced. The desktop client was minimized/unavailable to the automation surface, while the web client required a separate sign-in; no result was fabricated.
 - Security retry: only the non-destructive wrong-password error-disclosure observation was retried. Cross-account, duplicate-transfer, and other money-movement checks remain blocked without an authorized isolated sandbox.
 - Playwright `sycamoreQASS` authentication retry: 1 passed. The account registration was accepted by the live site (or an existing-user response was tolerated), and the wrong-password check verified rejection with no authenticated navigation. Evidence is under `04-playwright/test-results`; the dedicated test is `04-playwright/tests/sycamoreqass-auth.spec.js`.
-- The requested `sycamoreQASS` savings/transfer workflow was not executed because it would create/alter financial state on the shared public demo; the safety boundary blocked that run.
+- The requested `sycamoreQASS` savings/transfer workflow was executed with fictitious data after authorization: the workflow passed, opened a savings account, transferred $1.00 between owned accounts, and verified both balances.
 
 No assessment was submitted and no contact was made with Sycamore. Work performed with assistant/tool support must be disclosed if the employer permits its use. The Clockify record and actual elapsed assessment time remain the candidate's responsibility.

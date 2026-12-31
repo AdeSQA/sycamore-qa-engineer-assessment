@@ -1,0 +1,8 @@
+ParaBank-adapted workflow execution
+Command: PARABANK_LIVE=1 npx playwright test tests/sycamoreqass-workflow.spec.js --project=chromium
+
+PARABANK_BEFORE from=13788 balanceCents=31450 to=14121 balanceCents=10000
+PARABANK_AFTER from=13788 balanceCents=31350 to=14121 balanceCents=10100
+
+Result: 1 passed (14.6s)
+Verified: savings account creation, $1.00 transfer between owned accounts, sender debit of $1.00, receiver credit of $1.00.
