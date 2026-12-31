@@ -1,4 +1,4 @@
-# Sycamore NG QA Engineering Assessment — AI-assisted review and practice package
+# Sycamore NG QA Engineering Assessment — Review and practice package
 
 **Not a candidate-authored submission.** This package contains AI-assisted drafts, local checks and run guides based on the emailed QA Engineer (Mid-Level) brief. You must check whether Sycamore permits AI assistance, review and understand the material, run your own required tests, record your own actual working time and disclose assistance if it is permitted. Do not submit this ZIP unchanged or represent generated work as your own. Nothing has been emailed, uploaded to GitHub or submitted to the employer.
 
