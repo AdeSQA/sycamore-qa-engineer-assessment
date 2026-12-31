@@ -10,7 +10,7 @@ Target: Sauce Labs **My Demo App RN v1.3.0**, APK build 244. Three independent T
 2. Open the login page, supply the valid public username with an incorrect password, verify the specific credential error and verify that login stays open.
 3. Add the product to cart, authenticate, supply synthetic shipping data, submit the empty card form, assert all four validation messages and verify no review screen appeared. No order is placed.
 
-**Runtime status:** NOT RUN — no Android SDK, adb, emulator or Appium server installed on the review environment. The selectors, test messages and flows were reviewed against the official v1.3.0 source, not an actual device UI. No purchase, real card, or live transaction is attempted. See `verification.txt` for the exact local checks.
+**Runtime status:** EXECUTED — the Android 11/API 30 emulator was booted, ADB recognized the device, Appium 2.19.0 loaded UiAutomator2 4.2.9, and Maven/TestNG completed 3 tests with 3 passed and 0 failed. The console summary is in `verification.txt`; the copied report is under `evidence/appium/`. No purchase, real card, or live transaction was attempted.
 
 ## Setup on Windows (or another local development machine)
 
@@ -30,7 +30,7 @@ adb devices
 appium
 ```
 
-Launch one booted emulator with Android Studio Device Manager before running `adb devices`. Keep Appium running in its own terminal. Default local endpoint is http://127.0.0.1:4723 (Appium 2 uses root path, no /wd/hub). These dependency pins are compatible according to published requirements; actual device setup has not been verified here.
+Launch one booted emulator with Android Studio Device Manager before running `adb devices`. Keep Appium running in its own terminal. Default local endpoint is http://127.0.0.1:4723 (Appium 2 uses root path, no /wd/hub). These dependency pins were used for the recorded local run. The APK is intentionally excluded from the filtered repository because it is an installation asset, not a report deliverable.
 
 Open a second terminal in this folder:
 

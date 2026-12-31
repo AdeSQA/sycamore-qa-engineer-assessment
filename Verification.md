@@ -5,9 +5,9 @@ This is a private review/practice package. AI assistance is explicitly disclosed
 | Section | Verification | Outstanding evidence |
 |---|---|---|
 | 1 | 30 grouped hypothetical edge scenarios, 3 risk rankings and 10 product questions reviewed against provided rules. | Candidate independently reviews, adapts and explains. |
-| 2 | Collection and environment JSON plus 14 embedded script syntax checks; six synthetic harness checks passed. | Actual Postman Collection Runner run and screenshot, six real negative outcomes. |
-| 3 | Maven reached compilation of 10 Java sources; blocked by missing javac/JDK. Verified tagged official app source, POM and TestNG XML. | Install emulator/Appium, run 3 TestNG tests, verify actual locators and screenshots if needed. |
-| 4 | Dependencies installed, JavaScript syntax passed, 4 tests discovered, fake-data and money parsing helper checks passed; detached browser check blocked by missing Chromium. | Live Chromium run for 4 cases, genuine HTML report screenshot. |
+| 2 | Live GET login request and encoded-password retry were sent; both returned HTTP 400 with `Invalid username and/or password`. | Full Postman Runner run, screenshot, and six real negative transfer outcomes remain outstanding. |
+| 3 | Android emulator and Appium were configured; Maven/TestNG completed 3 tests with 3 passed and 0 failed. | Preserve/review the actual console report; no further execution blocker was observed. |
+| 4 | Targeted `sycamoreQASS` auth test passed. Full Chromium suite executed with 1 pass and 4 failures caused by shared-demo `This username already exists` registration state; report retained. | Complete independent rerun if permitted; savings/transfer workflow remains intentionally unexecuted on the shared demo. |
 | 5 | Eight proposed security and failure scenarios mapped to the brief. | Authorized test execution and sanitized evidence. All NOT RUN. |
 | 6 | Spreadsheet template only; no observed issues from sections 2–5 claimed. | Two genuine bug/observation reports from actual runs. |
 | 7 | Eight detailed cases; Excel/CSV content and required fields verified. | Candidate review; hypothetical feature not executable from brief. |
