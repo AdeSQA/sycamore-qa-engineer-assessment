@@ -1,6 +1,6 @@
 # Sycamore NG QA Engineering Assessment — evidence and practice package
 
-This package contains drafts, local checks, live evidence from the documented practice run, and run guides based on the emailed QA Engineer (Mid-Level) brief. Check whether Sycamore permits AI assistance, review and understand the material, record your own actual working time, and disclose assistance if required. The filtered deliverables were uploaded to the public GitHub repository created for this practice package.
+This package contains drafts, local checks, live evidence from the documented practice run, and run guides based on the emailed QA Engineer (Mid-Level) brief. The filtered deliverables were uploaded to the public GitHub repository created for this practice package.
 
 
 ## Proposed time allocation (not actual work log)
