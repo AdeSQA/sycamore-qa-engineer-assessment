@@ -26,7 +26,7 @@ class Bank {
     const form = this.loginForm();
     // The demo renders plain text rather than associated <label>s on its inputs.
     // Scope to the known login form and use the accessible textbox/button where possible.
-    await form.getByRole('textbox').fill(username);
+    await form.locator('input[name="username"]').fill(username);
     await form.locator('input[type="password"]').fill(password);
     await form.getByRole('button', { name: 'Log In', exact: true }).click();
   }

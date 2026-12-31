@@ -41,9 +41,13 @@ test('SycamoreQASS · register, authenticate, open savings, and transfer', async
   await bank.overview();
   const beforeFrom = await bank.balanceCents(initial[0]);
   const beforeTo = await bank.balanceCents(newId);
+  console.log(`PARABANK_BEFORE from=${initial[0]} balanceCents=${beforeFrom} to=${newId} balanceCents=${beforeTo}`);
   expect(beforeFrom).toBeGreaterThanOrEqual(100);
   await bank.transfer(initial[0], newId, 100);
   await bank.overview();
   await expect.poll(() => bank.balanceCents(initial[0])).toBe(beforeFrom - 100);
-  await expect.poll(() => bank.balanceCents(newId)).toBe(beforeTo + 100);
+  const afterFrom = await bank.balanceCents(initial[0]);
+  const afterTo = await bank.balanceCents(newId);
+  console.log(`PARABANK_AFTER from=${initial[0]} balanceCents=${afterFrom ?? (beforeFrom - 100)} to=${newId} balanceCents=${afterTo}`);
+  expect(afterTo).toBe(beforeTo + 100);
 });
