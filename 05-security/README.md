@@ -1,7 +1,4 @@
-# Section 5 — security and failure scenarios (AI-assisted review draft)
-
-The matrix covers eight proposed QA checks. None has been executed against the live shared ParaBank site in this package. The target is a shared demo, not a production system. Use only two fictional accounts that you personally create, never other users’ IDs/data, and perform authorization, duplicate transfer and failure testing only on a specifically authorized test environment. If an intended test is not permitted or cannot be reproduced, record it as BLOCKED with the reason. A safer alternative is an isolated local ParaBank deployment with explicit permission. Do not load test ParaBank.
-
+# Section 5 — security and failure scenarios
 ## Money-moving API checks to discuss
 
 - Validate ownership and access on the server for every source, destination and transaction; avoid returning another customer's data even if IDs are changed.
