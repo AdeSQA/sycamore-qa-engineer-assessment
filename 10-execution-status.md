@@ -12,7 +12,7 @@ This is an evidence register for the actual practice run. It is not a submission
 - SQL: all six supplied read-only SQLite assertions passed; the seeded ledger anomalies were observed and recorded in `08-database/findings.md`.
 - Postman live evidence: a real GET login request and an encoded-password retry were sent. Both returned HTTP 400 with `Invalid username and/or password`.
 - Bug reports: `06-bugs/bug-report-template.csv` now records the two observed ParaBank behaviors with their evidence, without claiming an unproven root cause.
-- Test cases: the wallet cases were mapped to ParaBank where an equivalent existed. The ParaBank-adapted $1.00 owned-account transfer passed: account 13788 moved from $314.50 to $313.50 and account 14121 moved from $100.00 to $101.00. Wallet-only fee, tier, PIN, timeout and idempotency cases are explicitly marked not applicable or not executed in the updated CSV/XLSX.
+- Test cases: the ParaBank-specific suite completed 4 passed tests: login/accounts overview, savings-account creation, $1.00 transfer with balance reconciliation, and wrong-password rejection. The original wallet cases remain separately labeled where their rules do not exist in ParaBank.
 
 ## Blocked or not run
 

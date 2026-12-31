@@ -1,0 +1,9 @@
+ParaBank-specific executed test suite
+Command: PARABANK_LIVE=1 npx playwright test tests/parabank-executed.spec.js --project=chromium
+
+PB-01 PASS accounts=13788|13899|14121
+PB-02 PASS source=13788 newSavings=15342
+PB-03 PASS from=13788 before=$213.50 after=$212.50 to=13899 before=$101.00 after=$102.00 amount=$1.00
+PB-04 PASS rejectedMessage="Error!"
+
+Result: 4 passed (40.2s)
