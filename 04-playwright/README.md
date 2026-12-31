@@ -1,6 +1,6 @@
 # Section 4 — Playwright web automation
 
-**AI-assisted review/practice evidence. PARTIALLY EXECUTED.** The targeted `sycamoreQASS` authentication test passed against the live ParaBank demo. The full suite was also executed: 1 test passed and 4 failed during the shared-demo registration prerequisite because the site returned `This username already exists`. The generated HTML report is included. Do not treat the partial run as a complete pass or submit it as solely your own work.
+**Practice evidence; PARTIALLY EXECUTED.** AI assistance was used in preparing this material and must be disclosed if required by Sycamore. The targeted `sycamoreQASS` authentication test passed against the live ParaBank demo. The full suite was also executed: 1 test passed and 4 failed during the shared-demo registration prerequisite because the site returned `This username already exists`. The generated HTML report is included. The partial run must not be treated as a complete pass.
 
 ## Setup (tool installation/downloads before the timed assessment)
 

@@ -1,4 +1,4 @@
-# 03 — Android mobile automation (AI-assisted review draft)
+# 03 — Android mobile automation
 
 This Maven/Page Object Model exercise was drafted with AI for review and practice. It is **not evidence that the candidate personally ran the tests**. Review the code, make it your own only if the employer permits AI assistance, and execute it before reporting results. Do not fabricate screenshots, time logs or passes.
 

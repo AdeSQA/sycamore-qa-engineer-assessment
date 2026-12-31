@@ -1,6 +1,8 @@
-# Sycamore NG QA Engineering Assessment — Review and practice package
+# Sycamore NG QA Engineering Assessment — evidence and practice package
 
 **Practice/evidence package; not a candidate-authored submission.** This package contains AI-assisted drafts, local checks, live evidence from the documented practice run, and run guides based on the emailed QA Engineer (Mid-Level) brief. Check whether Sycamore permits AI assistance, review and understand the material, record your own actual working time, and disclose assistance if required. The filtered deliverables were uploaded to the public GitHub repository created for this practice package; nothing was submitted to Sycamore or emailed to the employer.
+
+**Reporting note:** The package reports only observed outcomes. Items described as blocked, incomplete, or not run have not been converted into passes.
 
 The email deadline is Thursday, 31 December 2026 at noon WAT. The brief requires a hard maximum of three hours actual work, measured with Clockify or Toggl Track; installation/downloads are excluded. Use fake data only; stop at 180 minutes even if unfinished. No time-tracker screenshot has been fabricated.
 
