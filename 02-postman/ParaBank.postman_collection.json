@@ -3,6 +3,8 @@
     "_postman_id": "4256362b-964d-46a0-b52a-df8b04e45117",
     "name": "Sycamore QA | ParaBank positive transfer flow",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Review and run only in Postman on your own fake ParaBank demo customer. Three-hour assessment: no live execution and no runner evidence produced by this draft. No real credentials. One iteration only; stop on error."
+  },
   "item": [
     {
       "name": "01 Login",
