@@ -1,6 +1,3 @@
-# Execution status
-
-This is an evidence register for the actual practice run. It is not a submission and does not replace the candidate's own review or time record.
 
 ## Completed
 
@@ -33,4 +30,3 @@ This is an evidence register for the actual practice run. It is not a submission
 - Playwright `sycamoreQASS` authentication retry: 1 passed. The account registration was accepted by the live site (or an existing-user response was tolerated), and the wrong-password check verified rejection with no authenticated navigation. Evidence is under `04-playwright/test-results`; the dedicated test is `04-playwright/tests/sycamoreqass-auth.spec.js`.
 - The requested `sycamoreQASS` savings/transfer workflow was executed with fictitious data after authorization: the workflow passed, opened a savings account, transferred $1.00 between owned accounts, and verified both balances.
 
-No assessment was submitted and no contact was made with Sycamore. Work performed with assistant/tool support must be disclosed if the employer permits its use. The Clockify record and actual elapsed assessment time remain the candidate's responsibility.
