@@ -1,0 +1,799 @@
+{
+  "info": {
+    "_postman_id": "4256362b-964d-46a0-b52a-df8b04e45117",
+    "name": "Sycamore QA | ParaBank positive transfer flow (AI-assisted draft)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Review and run only in Postman on your own fake ParaBank demo customer. Three-hour assessment: no live execution and no runner evidence produced by this draft. No real credentials. One iteration only; stop on error."
+  },
+  "item": [
+    {
+      "name": "01 Login",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = null;",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"senderBeforeCents\", \"receiverBeforeCents\", \"transferAmountCents\"]) {",
+              "    pm.environment.unset(field);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");",
+              "const username = pm.environment.get(\"username\");",
+              "const password = pm.environment.get(\"password\");",
+              "if (!username || !password) {",
+              "    stop(\"Set local fake credentials for your registered user.\");",
+              "}",
+              "pm.variables.set(\"username\", encodeURIComponent(username));",
+              "pm.variables.set(\"password\", encodeURIComponent(password));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const customer = responseJson();",
+              "test(\"Customer id and names have valid types\", () => {",
+              "    pm.expect(customer).to.be.an(\"object\");",
+              "    pm.expect(isInt(customer.id)).to.equal(true);",
+              "    pm.expect(customer.firstName).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(customer.lastName).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "if (valid) pm.environment.set(\"customerId\", customer.id);",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"login\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login/{{username}}/{{password}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login",
+            "{{username}}",
+            "{{password}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 List owned accounts",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"login\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const accounts = responseJson();",
+              "test(\"Each account is valid and belongs to the logged-in customer\", () => {",
+              "    pm.expect(accounts).to.be.an(\"array\");",
+              "    accounts.forEach(a => account(a));",
+              "});",
+              "let from, to, amountCents;",
+              "test(\"Two distinct owned checking/savings accounts and sufficient funds\", () => {",
+              "    const raw = pm.environment.get(\"amount\");",
+              "    pm.expect(String(raw)).to.match(/^[0-9]+(?:\\.[0-9]{1,2})?$/);",
+              "    amountCents = cents(Number(raw));",
+              "    pm.expect(amountCents, \"positive demo transfer amount\").to.be.above(0);",
+              "    const eligible = accounts.filter(a => [\"CHECKING\",\"SAVINGS\"].includes(a.type));",
+              "    from = eligible.find(a => cents(a.balance) >= amountCents);",
+              "    pm.expect(from, \"funded sender needed\").to.exist;",
+              "    to = eligible.find(a => a.id !== from.id);",
+              "    pm.expect(to, \"open a second account in the demo UI first\").to.exist;",
+              "});",
+              "if (valid) {",
+              "    pm.environment.set(\"fromAccountId\", from.id);",
+              "    pm.environment.set(\"toAccountId\", to.id);",
+              "    pm.environment.set(\"transferAmountCents\", amountCents);",
+              "}",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"accounts\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/customers/{{customerId}}/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 Get sender balance before",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"accounts\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const a = responseJson();",
+              "test(\"Sender account is valid and sufficient funds remain\", () => {",
+              "    account(a, pm.environment.get(\"fromAccountId\"));",
+              "    pm.expect(cents(a.balance)).to.be.at.least(Number(pm.environment.get(\"transferAmountCents\")));",
+              "});",
+              "if (valid) pm.environment.set(\"senderBeforeCents\", cents(a.balance));",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"sender\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/{{fromAccountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "{{fromAccountId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 Get receiver balance before",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"sender\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const a = responseJson();",
+              "test(\"Receiver account is valid and distinct from sender\", () => {",
+              "    account(a, pm.environment.get(\"toAccountId\"));",
+              "    pm.expect(a.id).not.to.equal(Number(pm.environment.get(\"fromAccountId\")));",
+              "});",
+              "if (valid) pm.environment.set(\"receiverBeforeCents\", cents(a.balance));",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"receiver\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/{{toAccountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "{{toAccountId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 List sender transactions",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"receiver\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const rows = responseJson();",
+              "test(\"Transactions is an array; entries have required field types and correct ownership\", () => {",
+              "    pm.expect(rows).to.be.an(\"array\");",
+              "    rows.forEach(t => {",
+              "        pm.expect(isInt(t.id)).to.equal(true);",
+              "        pm.expect(t.accountId).to.equal(Number(pm.environment.get(\"fromAccountId\")));",
+              "        pm.expect([\"Credit\", \"Debit\"], \"transaction type\").to.include(t.type);",
+              "        pm.expect(typeof t.date === \"string\" || typeof t.date === \"number\").to.equal(true);",
+              "        pm.expect(t.description).to.be.a(\"string\");",
+              "        cents(t.amount);",
+              "    });",
+              "});",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"transactions\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/accounts/{{fromAccountId}}/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "{{fromAccountId}}",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 Transfer fake funds once",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"transactions\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");",
+              "const sender = Number(pm.environment.get(\"fromAccountId\"));",
+              "const receiver = Number(pm.environment.get(\"toAccountId\"));",
+              "const amount = Number(pm.environment.get(\"transferAmountCents\"));",
+              "const before = Number(pm.environment.get(\"senderBeforeCents\"));",
+              "const receiverBefore = pm.environment.get(\"receiverBeforeCents\");",
+              "if (!Number.isSafeInteger(sender) || sender <= 0 || !Number.isSafeInteger(receiver) || receiver <= 0 ||",
+              "    sender === receiver || !Number.isSafeInteger(amount) || amount <= 0 ||",
+              "    !Number.isSafeInteger(before) || before < amount ||",
+              "    receiverBefore === undefined || receiverBefore === null ||",
+              "    !Number.isSafeInteger(Number(receiverBefore))) {",
+              "    stop(\"Invalid chained account ids or balances; no transfer sent.\");",
+              "}",
+              "pm.variables.set(\"amount\", (amount / 100).toFixed(2));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "let message;",
+              "test(\"Transfer result is a success message for the expected amount and both account ids\", () => {",
+              "    try { message = pm.response.json(); } catch (_) { message = pm.response.text(); }",
+              "    pm.expect(message).to.be.a(\"string\");",
+              "    const match = message.trim().match(/^Successfully transferred \\$([0-9]+(?:\\.[0-9]+)?) from account #([0-9]+) to account #([0-9]+)$/i);",
+              "    pm.expect(match, \"expected transfer confirmation\").not.to.equal(null);",
+              "    pm.expect(cents(Number(match[1]))).to.equal(Number(pm.environment.get(\"transferAmountCents\")));",
+              "    pm.expect(Number(match[2])).to.equal(Number(pm.environment.get(\"fromAccountId\")));",
+              "    pm.expect(Number(match[3])).to.equal(Number(pm.environment.get(\"toAccountId\")));",
+              "});",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"transfer\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount={{amount}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "{{amount}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 Final balance verification",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStage = \"transfer\";",
+              "const base = pm.environment.get(\"baseUrl\");",
+              "const allowed = base === \"https://parabank.parasoft.com/parabank/services/bank\";",
+              "const confirmed = pm.environment.get(\"ownDemoAccountsOnly\") === \"YES\";",
+              "const stop = (message) => {",
+              "    console.warn(message);",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.skipRequest();",
+              "};",
+              "if (!allowed || !confirmed) {",
+              "    stop(\"Use the designated ParaBank demo only, and confirm you own the fake accounts.\");",
+              "}",
+              "if (expectedStage !== null && pm.environment.get(\"stage\") !== expectedStage) {",
+              "    stop(\"Prerequisite step did not pass. Start a new run from Login.\");",
+              "}",
+              "pm.variables.set(\"baseUrl\", base);",
+              "for (const field of [\"customerId\", \"fromAccountId\", \"toAccountId\", \"amount\"]) {",
+              "    const value = pm.environment.get(field);",
+              "    if (value !== undefined && value !== null) pm.variables.set(field, value);",
+              "}",
+              "pm.environment.set(\"stage\", \"blocked\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let valid = true;",
+              "function test(name, fn) {",
+              "    pm.test(name, () => {",
+              "        try { fn(); } catch (e) { valid = false; throw e; }",
+              "    });",
+              "}",
+              "function isInt(n) { return Number.isSafeInteger(n) && n > 0; }",
+              "function cents(n) {",
+              "    if (typeof n !== \"number\" || !Number.isFinite(n) || !Number.isSafeInteger(Math.round(n * 100)) ||",
+              "        Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) throw new Error(\"Expected a valid two-decimal numeric balance\");",
+              "    return Math.round(n * 100);",
+              "}",
+              "function account(a, expectedId) {",
+              "    pm.expect(a, \"account object\").to.be.an(\"object\");",
+              "    pm.expect(isInt(a.id), \"account id must be a positive integer\").to.equal(true);",
+              "    pm.expect(a.customerId, \"owner must match login\").to.equal(Number(pm.environment.get(\"customerId\")));",
+              "    pm.expect([\"CHECKING\", \"SAVINGS\", \"LOAN\"], \"known account type\").to.include(a.type);",
+              "    cents(a.balance);",
+              "    if (expectedId !== undefined) pm.expect(a.id, \"returned id must equal requested id\").to.equal(Number(expectedId));",
+              "}",
+              "function responseJson() {",
+              "    let data;",
+              "    test(\"Body is valid JSON\", () => { data = pm.response.json(); });",
+              "    return data;",
+              "}",
+              "test(\"Status is 200\", () => pm.expect(pm.response.code).to.equal(200));",
+              "test(\"Response time is under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "const accounts = responseJson();",
+              "test(\"Both accounts remain owned by the customer and their exact balances reconcile\", () => {",
+              "    pm.expect(accounts).to.be.an(\"array\");",
+              "    const sender = accounts.find(a => a.id === Number(pm.environment.get(\"fromAccountId\")));",
+              "    const receiver = accounts.find(a => a.id === Number(pm.environment.get(\"toAccountId\")));",
+              "    account(sender, pm.environment.get(\"fromAccountId\"));",
+              "    account(receiver, pm.environment.get(\"toAccountId\"));",
+              "    const amount = Number(pm.environment.get(\"transferAmountCents\"));",
+              "    const senderBefore = Number(pm.environment.get(\"senderBeforeCents\"));",
+              "    const receiverBefore = Number(pm.environment.get(\"receiverBeforeCents\"));",
+              "    pm.expect(cents(sender.balance), \"sender debit in minor units\").to.equal(senderBefore - amount);",
+              "    pm.expect(cents(receiver.balance), \"receiver credit in minor units\").to.equal(receiverBefore + amount);",
+              "    pm.expect(cents(sender.balance) + cents(receiver.balance), \"sum conservation\").to.equal(senderBefore + receiverBefore);",
+              "});",
+              "if (valid) {",
+              "    pm.environment.set(\"stage\", \"done\");",
+              "} else {",
+              "    pm.environment.set(\"stage\", \"blocked\");",
+              "    pm.execution.setNextRequest(null);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/customers/{{customerId}}/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  }
+}

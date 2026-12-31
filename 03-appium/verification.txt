@@ -1,0 +1,66 @@
+Verification — AI-assisted review draft
+2026-12-29T22:02:42+01:00
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+Official source tag:
+c734f3f82cf0c6685b64ee3076f3bc9ee6f14e12
+Android tools: 
+adb: not installed
+emulator: not installed
+appium: not installed
+Compile-only Maven check (does not start emulator or execute the tests):
+[INFO] Scanning for projects...
+[ERROR] [ERROR] Some problems were encountered while processing the POMs:
+[ERROR] Non-resolvable import POM: The following artifacts could not be resolved: org.seleniumhq.selenium:selenium-bom:pom:4.19.1 (absent): Could not transfer artifact org.seleniumhq.selenium:selenium-bom:pom:4.19.1 from/to central (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution @ line 11, column 51
+[ERROR] 'dependencies.dependency.version' for org.seleniumhq.selenium:selenium-support:jar is missing. @ line 17, column 17
+ @ 
+[ERROR] The build could not read 1 project -> [Help 1]
+[ERROR]   
+[ERROR]   The project ng.sycamore.qa:mobile-automation:1.0.0-SNAPSHOT (/workspace/scratch/7c619f92ebdb/sycamore-qa-review/03-appium/pom.xml) has 2 errors
+[ERROR]     Non-resolvable import POM: The following artifacts could not be resolved: org.seleniumhq.selenium:selenium-bom:pom:4.19.1 (absent): Could not transfer artifact org.seleniumhq.selenium:selenium-bom:pom:4.19.1 from/to central (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution @ line 11, column 51: Unknown host repo.maven.apache.org: Temporary failure in name resolution -> [Help 2]
+[ERROR]     'dependencies.dependency.version' for org.seleniumhq.selenium:selenium-support:jar is missing. @ line 17, column 17
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException
+[ERROR] [Help 2] http://cwiki.apache.org/confluence/display/MAVEN/UnresolvableModelException
+
+Maven exit code: 1
+Retry using configured environment proxy:
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ng.sycamore.qa:mobile-automation >------------------
+[INFO] Building mobile-automation 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ mobile-automation ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/7c619f92ebdb/sycamore-qa-review/03-appium/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ mobile-automation ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ mobile-automation ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ mobile-automation ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 10 source files with javac [debug release 11] to target/test-classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.690 s
+[INFO] Finished at: 2026-12-29T22:03:12+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project mobile-automation: Fatal error compiling: error: release version 11 not supported -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+
+Retry Maven exit code: 1

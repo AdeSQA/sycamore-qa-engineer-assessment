@@ -1,0 +1,7 @@
+ID,Scenario,Preconditions,Change one parameter in POST /transfer,Expected behavior,Actual status code / response,Actual balances and transactions,Verdict,Evidence path
+NEG-01,Zero amount,Own funded sender and receiver; take balance/transaction snapshot.,amount=0,Rejected; validation error; no change to either balance or ledger.,NOT RUN,NOT RUN,NOT RUN,
+NEG-02,Negative amount,Two owned fake accounts; record current balances.,amount=-1,Rejected; no reverse debit/credit or ledger change.,NOT RUN,NOT RUN,NOT RUN,
+NEG-03,Non-numeric amount,Two owned fake accounts; record current balances.,amount=not_a_number,Rejected with a clear format/validation error; no ledger change.,NOT RUN,NOT RUN,NOT RUN,
+NEG-04,Nonexistent account ID,Use an isolated controlled fixture with a known absent ID; otherwise mark BLOCKED.,toAccountId=<verified absent fixture ID>,Rejected clearly; no debit on sender or unintended account.,NOT RUN,NOT RUN,NOT RUN,
+NEG-05,Larger than balance,Obtain current own sender balance; both balances and ledger snapshot.,amount=<sender current balance plus one minor unit>,Rejected as insufficient funds; neither balance changes; no successful entry.,NOT RUN,NOT RUN,NOT RUN,
+NEG-06,Missing parameter,Use two owned fake accounts and record both starting states.,Omit amount parameter entirely,Rejected as required input missing; neither balance or ledger changes.,NOT RUN,NOT RUN,NOT RUN,

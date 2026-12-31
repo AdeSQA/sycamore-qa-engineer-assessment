@@ -1,0 +1,2 @@
+Synthetic sandbox-logic checks: 6/6 passed (happy chain, wrong owner blocked, final balance mismatch failed, no opt-in blocked, lost stage blocked, non-demo URL blocked).
+Used a small fake pm/Chai-compatible test harness with entirely fictional response objects. This is not the real Postman runtime, a live API result, or a Collection Runner screenshot.

@@ -1,0 +1,37 @@
+Python 3.12.16 | SQLite 3.55.0
+Source: fictional assessment dataset, in-memory DB. AI-assisted reference run.
+Seed row counts: {'customers': 4, 'accounts': 4, 'transfers': 6, 'transactions': 15}
+
+CHECK 1: Stored balance versus posted SUCCESS ledger.
+account_id | stored_balance | calculated_balance | difference
+1002 | 52900.0 | 50875.0 | 2025.0
+1003 | 101950.0 | 100950.0 | 1000.0
+Verified 2 finding(s) against the supplied seed.
+
+CHECK 2: SUCCESS transfers must have exactly one posted debit and credit.
+reference | debit_count | credit_count | matching_debits | matching_credits
+TRF-0003 | 1 | 0 | 1 | 0
+TRF-0004 | 2 | 1 | 2 | 1
+Verified 2 finding(s) against the supplied seed.
+
+CHECK 3: Duplicate posted debits per reference and account.
+reference | account_id | debit_count | total_debited
+TRF-0004 | 1002 | 2 | 4050.0
+Verified 1 finding(s) against the supplied seed.
+
+CHECK 4: Orphan transaction references, excluding wallet funding.
+txn_id | reference | account_id | txn_type | amount | status
+15 | TRF-0099 | 1003 | DEBIT | 1000 | SUCCESS
+Verified 1 finding(s) against the supplied seed.
+
+CHECK 5: FAILED transfers with posted SUCCESS debits.
+reference | transfer_status | expected_sender | txn_id | debited_account | debit_amount
+TRF-0005 | FAILED | 1001 | 12 | 1001 | 8050
+Verified 1 finding(s) against the supplied seed.
+
+CHECK 6: Successful send total across all accounts owned by each customer,
+customer_id | full_name | kyc_tier | transfer_day | sent_amount | daily_limit | over_limit_by
+102 | Tunde Bello | 1 | 2026-10-07 | 60000.0 | 50000.0 | 10000.0
+Verified 1 finding(s) against the supplied seed.
+
+All six query result assertions passed. Anomalies remain in seed by design.

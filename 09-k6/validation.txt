@@ -1,0 +1,4 @@
+JavaScript syntax check: PASS (Node --input-type=module --check).
+Live k6 run: NOT RUN; specified host retired; no substitute load.
+k6 executable: Not installed in review environment.
+5 offline mocked cases passed: guard, redirect stop, success path + thresholds, failed list, failed create. No network requests.

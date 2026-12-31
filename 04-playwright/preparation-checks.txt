@@ -1,0 +1,18 @@
+AI-assisted preparation checks — NOT live automated results
+2026-12-29T22:02:54+01:00
+v24.24.0
+11.21.3
+PASS: JavaScript syntax checks
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> sycamore-playwright-practice@1.0.0 list
+> playwright test --list --project=chromium
+
+Listing tests:
+  [chromium] › bank.spec.js:7:1 › 01 · Register a unique user and verify account creation
+  [chromium] › bank.spec.js:13:1 › 02 · Reject a valid username with an incorrect password
+  [chromium] › bank.spec.js:23:1 › 03 · Create a Savings account and verify the new account in overview
+  [chromium] › bank.spec.js:33:1 › 04 · Transfer between two owned demo accounts and verify both balance changes
+Total: 4 tests in 1 file
+PASS: unique fake usernames and integer-cent parsing (two examples).
+Attempted offline detached HTML check in system Chromium: BLOCKED — /usr/lib/chromium/chromium executable missing. No live account creation or transfer attempted.

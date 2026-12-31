@@ -1,0 +1,16 @@
+.android-sdk/
+.android-user/
+.avd/
+.m2/
+.tools/
+apps/
+tmp/
+work/
+docx-rendered/
+03-appium/target/
+04-playwright/node_modules/
+04-playwright/test-results/
+04-playwright/playwright-report/data/
+04-playwright/playwright-report/trace/
+create_assessment_handoff.py
+*.log
